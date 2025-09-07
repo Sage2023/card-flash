@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>闪电卡牌抽牌工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .generate-summary {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .generate-summary:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .card-container {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 20px 0;
+        }
+        
+        .card-slot {
+            width: 280px;
+            height: 380px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            position: relative;
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .card {
+            width: 95%;
+            height: 95%;
+            background: linear-gradient(45deg, #6a11cb 0%, #2575fc 100%);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.5s ease;
+        }
+        
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+        
+        .card-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-image i {
+            font-size: 50px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .card-title {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            padding: 0 15px;
+        }
+        
+        .card-desc {
+            font-size: 14px;
+            text-align: center;
+            padding: 10px 20px;
+            opacity: 0.8;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-shuffle {
+            background: linear-gradient(45deg, #FF416C, #FF4B2B);
+            color: white;
+        }
+        
+        .btn-meaning {
+            background: linear-gradient(45deg, #0cebeb, #20e3b2, #29ffc6);
+            color: #1a1a2e;
+        }
+        
+        .input-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 15px 0 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            width: 100%;
+            max-width: 320px;
+            margin-bottom: 15px;
+        }
+        
+        .number-input {
+            flex-grow: 1;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 50px 0 0 50px;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            font-size: 18px;
+            outline: none;
+            text-align: center;
+        }
+        
+        .draw-btn {
+            padding: 16px 25px;
+            border-radius: 0 50px 50px 0;
+            border: none;
+            background: linear-gradient(45deg, #3a7bd5, #00d2ff);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .draw-btn:active {
+            background: linear-gradient(45deg, #2c65c4, #00b0eb);
+        }
+        
+        .input-label {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+        
+        .history-indicator {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+        
+        .context-menu {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            padding: 10px 0;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .context-menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .context-menu-item:active {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .card-drawn {
+            animation: drawCard 0.5s ease forwards;
+        }
+        
+        @keyframes drawCard {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #834d9b 0%, #d04ed6 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .card-back::before {
+            content: "";
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+        
+        .meaning-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .meaning-modal.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .meaning-content {
+            background: #1a1a2e;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 20px;
+            padding: 25px;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .meaning-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+        
+        .meaning-img {
+            width: 80px;
+            height: 120px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+        
+        .meaning-text {
+            flex: 1;
+        }
+        
+        .meaning-title {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .meaning-number {
+            font-size: 18px;
+            opacity: 0.7;
+        }
+        
+        .meaning-desc {
+            line-height: 1.6;
+        }
+        
+        .meaning-section {
+            margin-top: 20px;
+        }
+        
+        .meaning-section h4 {
+            margin-bottom: 10px;
+            color: #00d2ff;
+        }
+        
+        .exploration-tips {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+        
+        .exploration-tips h4 {
+            margin-bottom: 10px;
+            color: #00d2ff;
+        }
+        
+        .card-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        
+        .preview-card {
+            width: 60px;
+            height: 90px;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .preview-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .preview-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .deck-info {
+            margin-top: 10px;
+            font-size: 14px;
+            opacity: 0.7;
+            text-align: center;
+        }
+        
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            color: white;
+            font-size: 20px;
+        }
+
+        .card-name {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+        }
+
+        .card-position {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="generate-summary">
+            <i class="fas fa-image"></i>
+            生成总览图
+        </button>
+    </div>
+    
+    <div class="card-container">
+        <div class="card-slot">
+            <div class="card card-back">
+                <i class="fas fa-question"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="action-buttons">
+        <button class="btn btn-shuffle">
+            <i class="fas fa-random"></i>
+            洗牌
+        </button>
+        <button class="btn btn-meaning">
+            <i class="fas fa-book"></i>
+            查看牌义
+        </button>
+    </div>
+    
+    <div class="input-section">
+        <div class="input-label">输入1-69之间的数字进行抽牌</div>
+        <div class="input-group">
+            <input type="number" min="1" max="69" class="number-input" placeholder="输入数字">
+            <button class="draw-btn">抽牌</button>
+        </div>
+        <div class="deck-info" id="deck-info">牌库已准备就绪，共69张牌</div>
+    </div>
+    
+    <div class="history-indicator">
+        <i class="fas fa-history"></i>
+    </div>
+    
+    <div class="context-menu">
+        <div class="context-menu-item" id="download-card">
+            <i class="fas fa-download"></i>
+            <span>下载图片</span>
+        </div>
+        <div class="context-menu-item" id="share-card">
+            <i class="fas fa-share-alt"></i>
+            <span>分享图片</span>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">操作成功</div>
+    
+    <div class="meaning-modal" id="meaning-modal">
+        <div class="meaning-content">
+            <button class="close-modal" id="close-modal">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="meaning-header">
+                <img class="meaning-img" id="modal-img" src="" alt="卡牌">
+                <div class="meaning-text">
+                    <h2 class="meaning-title" id="modal-title">卡牌名称</h2>
+                    <div class="meaning-number" id="modal-number">位置: 0</div>
+                </div>
+            </div>
+            <div class="meaning-section">
+                <h4>卡牌含义</h4>
+                <div id="modal-meaning"></div>
+            </div>
+            <div class="exploration-tips">
+                <h4>探索技巧</h4>
+                <div id="modal-exploration"></div>
+            </div>
+            <div class="card-preview" id="card-preview">
+                <!-- 卡牌预览将在这里动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <div class="loading" id="loading" style="display: none;">
+        <div>正在生成总览图，请稍候...</div>
+    </div>
+
+    <script>
+        // 卡牌图片映射 - 将卡牌编号映射到图片文件名
+        const cardImageMap = {
+            1: "超维牌-忏悔与感恩.jpg",
+            2: "超维牌-开启与完结.jpg",
+            3: "超维牌-转化.jpg",
+            4: "高维牌-阿卡西.jpg",
+            5: "高维牌-道路.jpg",
+            6: "高维牌-赋能.jpg",
+            7: "高维牌-内心灵感.jpg",
+            8: "高维牌-破维之眼.jpg",
+            9: "高维牌-歧路.jpg",
+            10: "高维牌-全观之眼.jpg",
+            11: "高维牌-无视.jpg",
+            12: "高维牌-吾心光明.jpg",
+            13: "高维牌-宇宙指引.jpg",
+            14: "疗愈牌-大树.jpg",
+            15: "疗愈牌-空.jpg",
+            16: "疗愈牌-莲花.jpg",
+            17: "疗愈牌-疗愈.jpg",
+            18: "疗愈牌-流动.jpg",
+            19: "疗愈牌-芦苇花.jpg",
+            20: "疗愈牌-清理.jpg",
+            21: "疗愈牌-生命权杖.jpg",
+            22: "疗愈牌-圣杯.jpg",
+            23: "疗愈牌-芽.jpg",
+            24: "能量牌-棒喝.jpg",
+            25: "能量牌-齿轮与棋.jpg",
+            26: "能量牌-房子与金币.jpg",
+            27: "能量牌-火.jpg",
+            28: "能量牌-金钱.jpg",
+            29: "能量牌-巨婴.jpg",
+            30: "能量牌-两角蛇.jpg",
+            31: "能量牌-裂.jpg",
+            32: "能量牌-林伽.jpg",
+            33: "能量牌-聆听.jpg",
+            34: "能量牌-六芒星.jpg",
+            35: "能量牌-脉轮与脊柱.jpg",
+            36: "能量牌-内部能量.jpg",
+            37: "能量牌-旗与剑.jpg",
+            38: "能量牌-亲密关系.jpg",
+            39: "能量牌-权杖.jpg",
+            40: "能量牌-时间正旋.jpg",
+            41: "能量牌-时空叠加.jpg",
+            42: "能量牌-无限循环.jpg",
+            43: "能量牌-钥匙.jpg",
+            44: "能量牌-原生家庭.jpg",
+            45: "能量牌-正义羽毛.jpg",
+            46: "能量牌-止语.jpg",
+            47: "能量牌-烛光.jpg",
+            48: "神牌-阿努比斯.jpg",
+            49: "神牌-奥西里斯.jpg",
+            50: "神牌-巴斯特.jpg",
+            51: "神牌-盖布.jpg",
+            52: "神牌-荷鲁斯.jpg",
+            53: "神牌-拉.jpg",
+            54: "神牌-姆特.jpg",
+            55: "神牌-努恩.jpg",
+            56: "神牌-塞赫麦特.jpg",
+            57: "神牌-赛特.jpg",
+            58: "神牌-托特.jpg",
+            59: "神牌-伊西斯.jpg",
+            60: "阻碍牌-B面阴影.jpg",
+            61: "阻碍牌-创伤.jpg",
+            62: "阻碍牌-倒三角.jpg",
+            63: "阻碍牌-关闭.jpg",
+            64: "阻碍牌-纠缠与锁链.jpg",
+            65: "阻碍牌-膜与屏障.jpg",
+            66: "阻碍牌-内部纠缠.jpg",
+            67: "阻碍牌-内心疑问.jpg",
+            68: "阻碍牌-十字架.jpg",
+            69: "阻碍牌-锁.jpg"
+        };
+
+        // 牌义数据
+        const cardMeanings = {
+            1: {
+                name: "超维牌-忏悔与感恩",
+                meaning: "这张牌代表忏悔与感恩的能量，提醒我们反思过去并感恩当下。",
+                exploration: "抽到这张牌时，思考你有哪些需要忏悔的事情，以及你感恩的事物。"
+            },
+            2: {
+                name: "超维牌-开启与完结",
+                meaning: "这张牌象征新的开始和旧的结束，代表生命的循环和转变。",
+                exploration: "抽到这张牌时，思考你生活中哪些方面需要结束，哪些需要开始。"
+            },
+            3: {
+                name: "超维牌-转化",
+                meaning: "这张牌代表转变和转化的力量，提醒我们变化是成长的必经之路。",
+                exploration: "抽到这张牌时，思考你正在经历或需要进行的转变。"
+            },
+            4: {
+                name: "高维牌-阿卡西",
+                meaning: "这张牌连接阿卡西记录，代表宇宙智慧和灵魂历史的访问。",
+                exploration: "抽到这张牌时，思考你可以从过去经验中学到什么。"
+            },
+            5: {
+                name: "高维牌-道路",
+                meaning: "这张牌代表人生道路和方向，提醒我们每个人都有独特的旅程。",
+                exploration: "抽到这张牌时，思考你当前的人生道路是否与内心一致。"
+            },
+            6: {
+                name: "高维牌-赋能",
+                meaning: "这张牌代表赋予力量和能力，提醒我们内在的力量和潜能。",
+                exploration: "抽到这张牌时，思考你如何能够增强自己的能力和信心。"
+            },
+            7: {
+                name: "高维牌-内心灵感",
+                meaning: "这张牌代表内在的灵感和创造力，提醒我们倾听内心的声音。",
+                exploration: "抽到这张牌时，思考你最近有什么创意或灵感。"
+            },
+            8: {
+                name: "高维牌-破维之眼",
+                meaning: "这张牌代表超越维度的视角，能够看到事物更深层的真相。",
+                exploration: "抽到这张牌时，思考你如何能够获得更广阔的视角。"
+            },
+            9: {
+                name: "高维牌-歧路",
+                meaning: "这张牌代表人生中的交叉路口和选择，提醒我们谨慎决策。",
+                exploration: "抽到这张牌时，思考你当前面临的选择和可能的结果。"
+            },
+            10: {
+                name: "高维牌-全观之眼",
+                meaning: "这张牌代表全面的视角和洞察力，能够看到整体而非局部。",
+                exploration: "抽到这张牌时，思考你如何能够看到更全面的图景。"
+            },
+            11: {
+                name: "高维牌-无视",
+                meaning: "这张牌代表有意识地忽略不重要的事物，专注于本质。",
+                exploration: "抽到这张牌时，思考你需要注意什么，忽略什么。"
+            },
+            12: {
+                name: "高维牌-吾心光明",
+                meaning: "这张牌代表内心的光明和纯净，提醒我们保持正直和善良。",
+                exploration: "抽到这张牌时，思考你如何保持内心的光明和纯净。"
+            },
+            13: {
+                name: "高维牌-宇宙指引",
+                meaning: "这张牌代表宇宙的指引和支持，提醒我们信任生命的流程。",
+                exploration: "抽到这张牌时，思考你如何接收和遵循宇宙的指引。"
+            },
+            14: {
+                name: "疗愈牌-大树",
+                meaning: "这张牌代表稳定、成长和连接，像大树一样扎根并向上生长。",
+                exploration: "抽到这张牌时，思考你如何能够更加稳定和成长。"
+            },
+            15: {
+                name: "疗愈牌-空",
+                meaning: "这张牌代表空性和潜力，提醒我们空杯心态接受新事物。",
+                exploration: "抽到这张牌时，思考你如何创造空间接受新事物。"
+            },
+            16: {
+                name: "疗愈牌-莲花",
+                meaning: "这张牌代表纯净和觉醒，像莲花一样出淤泥而不染。",
+                exploration: "抽到这张牌时，思考你如何保持纯净和觉醒。"
+            },
+            17: {
+                name: "疗愈牌-疗愈",
+                meaning: "这张牌代表疗愈和恢复，提醒我们关注身心健康。",
+                exploration: "抽到这张牌时，思考你需要疗愈的方面。"
+            },
+            18: {
+                name: "疗愈牌-流动",
+                meaning: "这张牌代表能量的流动和变化，提醒我们顺应生命之流。",
+                exploration: "抽到这张牌时，思考你如何能够更加流动和灵活。"
+            },
+            19: {
+                name: "疗愈牌-芦苇花",
+                meaning: "这张牌代表柔韧和适应，像芦苇一样随风弯曲但不折断。",
+                exploration: "抽到这张牌时，思考你如何培养柔韧性和适应性。"
+            },
+            20: {
+                name: "疗愈牌-清理",
+                meaning: "这张牌代表清理和释放，提醒我们放下不再服务我们的事物。",
+                exploration: "抽到这张牌时，思考你需要清理和释放什么。"
+            },
+            21: {
+                name: "疗愈牌-生命权杖",
+                meaning: "这张牌代表生命力和活力，提醒我们连接生命之源。",
+                exploration: "抽到这张牌时，思考你如何增强生命力和活力。"
+            },
+            22: {
+                name: "疗愈牌-圣杯",
+                meaning: "这张牌代表情感和直觉，提醒我们倾听内心的声音。",
+                exploration: "抽到这张牌时，思考你如何连接和表达情感。"
+            },
+            23: {
+                name: "疗愈牌-芽",
+                meaning: "这张牌代表新开始和潜力，像种子发芽一样充满可能性。",
+                exploration: "抽到这张牌时，思考你有哪些新的开始和潜力。"
+            },
+            24: {
+                name: "能量牌-棒喝",
+                meaning: "这张牌代表觉醒和警醒，像突然的棒喝让人清醒。",
+                exploration: "抽到这张牌时，思考你需要觉醒的方面。"
+            },
+            25: {
+                name: "能量牌-齿轮与棋",
+                meaning: "这张牌代表机制和策略，提醒我们思考系统和策略。",
+                exploration: "抽到这张牌时，思考你生活中的系统和策略。"
+            },
+            26: {
+                name: "能量牌-房子与金币",
+                meaning: "这张牌代表物质安全和稳定，提醒我们关注物质基础。",
+                exploration: "抽到这张牌时，思考你的物质安全和稳定。"
+            },
+            27: {
+                name: "能量牌-火",
+                meaning: "这张牌代表激情和转化，像火一样燃烧旧有创造新生。",
+                exploration: "抽到这张牌时，思考你的激情和转化过程。"
+            },
+            28: {
+                name: "能量牌-金钱",
+                meaning: "这张牌代表财富和丰盛，提醒我们与金钱建立健康关系。",
+                exploration: "抽到这张牌时，思考你与金钱的关系。"
+            },
+            29: {
+                name: "能量牌-巨婴",
+                meaning: "这张牌代表未成熟的能量和依赖，提醒我们成长和独立。",
+                exploration: "抽到这张牌时，思考你需要成长的方面。"
+            },
+            30: {
+                name: "能量牌-两角蛇",
+                meaning: "这张牌代表双面性和平衡，提醒我们看到事物的两面。",
+                exploration: "抽到这张牌时，思考你如何平衡对立面。"
+            },
+            31: {
+                name: "能量牌-裂",
+                meaning: "这张牌代表分裂和分离，提醒我们整合分裂的部分。",
+                exploration: "抽到这张牌时，思考你需要整合的方面。"
+            },
+            32: {
+                name: "能量牌-林伽",
+                meaning: "这张牌代表创造力和生命力，提醒我们连接创造之源。",
+                exploration: "抽到这张牌时，思考你的创造力和生命力。"
+            },
+            33: {
+                name: "能量牌-聆听",
+                meaning: "这张牌代表倾听和接收，提醒我们倾听内在和外在的声音。",
+                exploration: "抽到这张牌时，思考你如何培养倾听的能力。"
+            },
+            34: {
+                name: "能量牌-六芒星",
+                meaning: "这张牌代表平衡和整合，提醒我们整合对立面创造和谐。",
+                exploration: "抽到这张牌时，思考你如何整合对立面。"
+            },
+            35: {
+                name: "能量牌-脉轮与脊柱",
+                meaning: "这张牌代表能量系统和核心，提醒我们关注能量流动。",
+                exploration: "抽到这张牌时，思考你的能量流动和平衡。"
+            },
+            36: {
+                name: "能量牌-内部能量",
+                meaning: "这张牌代表内在力量和资源，提醒我们连接内在力量。",
+                exploration: "抽到这张牌时，思考你的内在力量和资源。"
+            },
+            37: {
+                name: "能量牌-旗与剑",
+                meaning: "这张牌代表信念和界限，提醒我们坚守信念设立界限。",
+                exploration: "抽到这张牌时，思考你的信念和界限。"
+            },
+            38: {
+                name: "能量牌-亲密关系",
+                meaning: "这张牌代表亲密关系和连接，提醒我们培养健康关系。",
+                exploration: "抽到这张牌时，思考你的亲密关系。"
+            },
+            39: {
+                name: "能量牌-权杖",
+                meaning: "这张牌代表力量和权威，提醒我们正确使用力量。",
+                exploration: "抽到这张牌时，思考你如何运用力量和责任。"
+            },
+            40: {
+                name: "能量牌-时间正旋",
+                meaning: "这张牌代表时间流动和时机，提醒我们顺应时间之流。",
+                exploration: "抽到这张牌时，思考你与时间的关系和时机。"
+            },
+            41: {
+                name: "能量牌-时空叠加",
+                meaning: "这张牌代表多维时间和空间，提醒我们超越线性时间观。",
+                exploration: "抽到这张牌时，思考你如何理解时间和空间。"
+            },
+            42: {
+                name: "能量牌-无限循环",
+                meaning: "这张牌代表循环和周期，提醒我们生命中的循环模式。",
+                exploration: "抽到这张牌时，思考你生活中的循环和模式。"
+            },
+            43: {
+                name: "能量牌-钥匙",
+                meaning: "这张牌代表解答和开启，提醒我们寻找解决问题的钥匙。",
+                exploration: "抽到这张牌时，思考你需要的解答和开启。"
+            },
+            44: {
+                name: "能量牌-原生家庭",
+                meaning: "这张牌代表家庭根源和影响，提醒我们理解家庭模式。",
+                exploration: "抽到这张牌时，思考你的家庭影响和模式。"
+            },
+            45: {
+                name: "能量牌-正义羽毛",
+                meaning: "这张牌代表真理和平衡，像玛特羽毛一样衡量真理。",
+                exploration: "抽到这张牌时，思考你如何追求真理和平衡。"
+            },
+            46: {
+                name: "能量牌-止语",
+                meaning: "这张牌代表静默和内省，提醒我们在静默中寻找智慧。",
+                exploration: "抽到这张牌时，思考你如何培养静默和内省。"
+            },
+            47: {
+                name: "能量牌-烛光",
+                meaning: "这张牌代表指引和希望，像黑暗中的烛光提供方向。",
+                exploration: "抽到这张牌时，思考你的希望和指引。"
+            },
+            48: {
+                name: "神牌-阿努比斯",
+                meaning: "这张牌代表过渡和守护，像阿努比斯守护灵魂之旅。",
+                exploration: "抽到这张牌时，思考你正在经历的过渡和转变。"
+            },
+            49: {
+                name: "神牌-奥西里斯",
+                meaning: "这张牌代表重生和循环，像奥西里斯一样死而复生。",
+                exploration: "抽到这张牌时，思考你的重生和更新过程。"
+            },
+            50: {
+                name: "神牌-巴斯特",
+                meaning: "这张牌代表直觉和保护，像巴斯特一样提供保护和直觉。",
+                exploration: "抽到这张牌时，思考你的直觉和保护能量。"
+            },
+            51: {
+                name: "神牌-盖布",
+                meaning: "这张牌代表基础和稳定，像大地之神盖布提供支持。",
+                exploration: "抽到这张牌时，思考你的基础和稳定。"
+            },
+            52: {
+                name: "神牌-荷鲁斯",
+                meaning: "这张牌代表视野和权力，像荷鲁斯一样拥有远见。",
+                exploration: "抽到这张牌时，思考你的视野和权力。"
+            },
+            53: {
+                name: "神牌-拉",
+                meaning: "这张牌代表生命和光明，像太阳神拉提供生命能量。",
+                exploration: "抽到这张牌时，思考你的生命力和光明面。"
+            },
+            54: {
+                name: "神牌-姆特",
+                meaning: "这张牌代表母性和滋养，像母神姆特提供滋养。",
+                exploration: "抽到这张牌时，思考你的滋养和母性能量。"
+            },
+            55: {
+                name: "神牌-努恩",
+                meaning: "这张牌代表原始水和潜力，像原始之水努恩蕴含无限可能。",
+                exploration: "抽到这张牌时，思考你的潜力和可能性。"
+            },
+            56: {
+                name: "神牌-塞赫麦特",
+                meaning: "这张牌代表力量和转化，像狮女神塞赫麦特带来力量。",
+                exploration: "抽到这张牌时，思考你的力量和转化过程。"
+            },
+            57: {
+                name: "神牌-赛特",
+                meaning: "这张牌代表混乱和挑战，提醒我们面对混乱中的成长。",
+                exploration: "抽到这张牌时，思考你面对的挑战和混乱。"
+            },
+            58: {
+                name: "神牌-托特",
+                meaning: "这张牌代表智慧和知识，像智慧之神托特提供指引。",
+                exploration: "抽到这张牌时，思考你的智慧和知识。"
+            },
+            59: {
+                name: "神牌-伊西斯",
+                meaning: "这张牌代表魔法和恢复，像女神伊西斯带来疗愈和魔法。",
+                exploration: "抽到这张牌时，思考你的魔法和恢复能力。"
+            },
+            60: {
+                name: "阻碍牌-B面阴影",
+                meaning: "这张牌代表阴影面和隐藏部分，提醒我们整合阴影面。",
+                exploration: "抽到这张牌时，思考你的阴影面和隐藏部分。"
+            },
+            61: {
+                name: "阻碍牌-创伤",
+                meaning: "这张牌代表创伤和愈合，提醒我们关注需要愈合的创伤。",
+                exploration: "抽到这张牌时，思考你的创伤和愈合过程。"
+            },
+            62: {
+                name: "阻碍牌-倒三角",
+                meaning: "这张牌代表不稳定和失衡，提醒我们寻找平衡。",
+                exploration: "抽到这张牌时，思考你的不稳定和失衡方面。"
+            },
+            63: {
+                name: "阻碍牌-关闭",
+                meaning: "这张牌代表封闭和抗拒，提醒我们开放和接受。",
+                exploration: "抽到这张牌时，思考你的封闭和抗拒方面。"
+            },
+            64: {
+                name: "阻碍牌-纠缠与锁链",
+                meaning: "这张牌代表纠缠和束缚，提醒我们释放束缚。",
+                exploration: "抽到这张牌时，思考你的纠缠和束缚。"
+            },
+            65: {
+                name: "阻碍牌-膜与屏障",
+                meaning: "这张牌代表障碍和隔阂，提醒我们突破障碍。",
+                exploration: "抽到这张牌时，思考你的障碍和隔阂。"
+            },
+            66: {
+                name: "阻碍牌-内部纠缠",
+                meaning: "这张牌代表内在冲突和纠结，提醒我们解决内在冲突。",
+                exploration: "抽到这张牌时，思考你的内在冲突和纠结。"
+            },
+            67: {
+                name: "阻碍牌-内心疑问",
+                meaning: "这张牌代表怀疑和不确定，提醒我们寻找 clarity。",
+                exploration: "抽到这张牌时，思考你的怀疑和不确定。"
+            },
+            68: {
+                name: "阻碍牌-十字架",
+                meaning: "这张牌代表负担和责任，提醒我们管理负担。",
+                exploration: "抽到这张牌时，思考你的负担和责任。"
+            },
+            69: {
+                name: "阻碍牌-锁",
+                meaning: "这张牌代表限制和封锁，提醒我们解锁限制。",
+                exploration: "抽到这张牌时，思考你的限制和封锁。"
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // 元素引用
+            const cardSlot = document.querySelector('.card-slot');
+            const cardElement = document.querySelector('.card');
+            const numberInput = document.querySelector('.number-input');
+            const drawBtn = document.querySelector('.draw-btn');
+            const shuffleBtn = document.querySelector('.btn-shuffle');
+            const meaningBtn = document.querySelector('.btn-meaning');
+            const generateSummaryBtn = document.querySelector('.generate-summary');
+            const contextMenu = document.querySelector('.context-menu');
+            const toast = document.getElementById('toast');
+            const meaningModal = document.getElementById('meaning-modal');
+            const closeModal = document.getElementById('close-modal');
+            const modalImg = document.getElementById('modal-img');
+            const modalTitle = document.getElementById('modal-title');
+            const modalNumber = document.getElementById('modal-number');
+            const modalMeaning = document.getElementById('modal-meaning');
+            const modalExploration = document.getElementById('modal-exploration');
+            const cardPreview = document.getElementById('card-preview');
+            const deckInfo = document.getElementById('deck-info');
+            const loadingElement = document.getElementById('loading');
+            
+            // 状态变量
+            let deck = []; // 当前牌库顺序
+            let drawnCards = []; // 已抽取的牌（存储实际卡牌数字）
+            let isFirstDraw = true;
+            let currentPosition = 0; // 当前抽牌位置
+            
+            // 初始化牌库 - 创建1-69的数组并洗牌
+            function initializeDeck() {
+                // 创建1-69的数组
+                deck = Array.from({length: 69}, (_, i) => i + 1);
+                shuffleDeck();
+            }
+            
+            // 洗牌算法 - 真正随机打乱牌库顺序
+            function shuffleDeck() {
+                // Fisher-Yates 洗牌算法
+                for (let i = deck.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [deck[i], deck[j]] = [deck[j], deck[i]];
+                }
+                
+                // 更新牌库信息显示
+                deckInfo.textContent = `牌库已洗牌，共${deck.length}张牌`;
+                showToast('牌已洗好，可以继续抽牌');
+            }
+            
+            // 抽牌函数
+            function drawCard(position) {
+                if (position < 1 || position > 69) {
+                    showToast('请输入1-69之间的数字');
+                    return;
+                }
+                
+                currentPosition = position;
+                
+                if (isFirstDraw) {
+                    isFirstDraw = false;
+                    // 移除卡牌背面的样式
+                    cardElement.classList.remove('card-back');
+                    cardElement.innerHTML = '';
+                }
+                
+                // 从当前牌库中抽取对应位置的牌
+                const cardIndex = position - 1; // 转换为0-based索引
+                if (cardIndex >= deck.length) {
+                    showToast('输入的数字超出牌库范围');
+                    return;
+                }
+                
+                const cardNumber = deck[cardIndex];
+                
+                // 记录抽出的牌（实际卡牌数字）
+                drawnCards.push({
+                    position: position,
+                    cardNumber: cardNumber,
+                    timestamp: new Date()
+                });
+                
+                // 更新卡牌显示
+                displayCard(cardNumber, position);
+                
+                // 显示抽牌动画
+                cardElement.classList.remove('card-drawn');
+                void cardElement.offsetWidth; // 触发重绘
+                cardElement.classList.add('card-drawn');
+                
+                showToast(`已抽出第 ${position} 位置的卡牌`);
+            }
+            
+            // 显示卡牌内容 - 使用自定义图片名称
+            function displayCard(cardNumber, position) {
+                // 使用卡牌图片映射获取图片文件名
+                const imageFileName = cardImageMap[cardNumber] || `card-${cardNumber}.jpg`;
+                const imagePath = `images/${imageFileName}`;
+                const cardName = cardMeanings[cardNumber]?.name || `卡牌 ${cardNumber}`;
+                
+                cardElement.innerHTML = `
+                    <div class="card-position">${position}</div>
+                    <img src="${imagePath}" alt="卡牌 ${cardNumber}" onerror="handleImageError(this, ${cardNumber}, ${position})">
+                    <div class="card-name">${cardName}</div>
+                `;
+            }
+            
+            // 图片加载错误处理
+            function handleImageError(img, cardNumber, position) {
+                console.error(`图片加载失败: ${img.src}`);
+                // 显示默认卡牌样式
+                img.style.display = 'none';
+                const cardElement = img.parentElement;
+                const cardName = cardMeanings[cardNumber]?.name || `卡牌 ${cardNumber}`;
+                cardElement.innerHTML = `
+                    <div class="card-position">${position}</div>
+                    <div class="card-number">${cardNumber}</div>
+                    <div class="card-image">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="card-title">${cardName}</div>
+                `;
+            }
+            
+            // 显示Toast提示
+            function showToast(message) {
+                toast.textContent = message;
+                toast.style.opacity = '1';
+                
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                }, 2000);
+            }
+            
+            // 生成总览图 - 修复：使用真实卡牌图片
+            async function generateSummary() {
+                if (drawnCards.length === 0) {
+                    showToast('请先抽取至少一张牌');
+                    return;
+                }
+                
+                // 显示加载提示
+                loadingElement.style.display = 'flex';
+                
+                try {
+                    // 创建Canvas元素
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // 设置Canvas尺寸
+                    const cardWidth = 200;
+                    const cardHeight = 180;
+                    const padding = 20;
+                    const cardsPerRow = Math.min(drawnCards.length, 3);
+                    const rows = Math.ceil(drawnCards.length / cardsPerRow);
+                    
+                    canvas.width = cardsPerRow * cardWidth + (cardsPerRow + 1) * padding;
+                    canvas.height = rows * cardHeight + (rows + 1) * padding + 80;
+                    
+                    // 绘制背景
+                    ctx.fillStyle = '#1a1a2e';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    
+                    // 绘制标题
+                    ctx.fillStyle = 'white';
+                    ctx.font = '24px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('卡牌抽牌总览', canvas.width / 2, 30);
+                    
+                    // 绘制日期
+                    const now = new Date();
+                    const dateStr = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
+                    ctx.font = '16px Arial';
+                    ctx.fillText(dateStr, canvas.width / 2, 60);
+                    
+                    // 加载所有卡牌图片
+                    const imagePromises = drawnCards.map(drawnCard => {
+                        return new Promise((resolve) => {
+                            const img = new Image();
+                            const imageFileName = cardImageMap[drawnCard.cardNumber] || `card-${drawnCard.cardNumber}.jpg`;
+                            img.crossOrigin = "Anonymous"; // 解决跨域问题
+                            img.src = `images/${imageFileName}`;
+                            img.onload = () => resolve({img, drawnCard});
+                            img.onerror = () => {
+                                // 图片加载失败，创建一个占位符
+                                const placeholder = document.createElement('canvas');
+                                placeholder.width = cardWidth;
+                                placeholder.height = cardHeight;
+                                const placeholderCtx = placeholder.getContext('2d');
+                                placeholderCtx.fillStyle = '#6a11cb';
+                                placeholderCtx.fillRect(0, 0, cardWidth, cardHeight);
+                                placeholderCtx.fillStyle = 'white';
+                                placeholderCtx.font = 'bold 32px Arial';
+                                placeholderCtx.textAlign = 'center';
+                                placeholderCtx.fillText(drawnCard.cardNumber.toString(), cardWidth / 2, cardHeight / 2);
+                                placeholderCtx.font = '14px Arial';
+                                placeholderCtx.fillText('图片加载失败', cardWidth / 2, cardHeight / 2 + 30);
+                                resolve({img: placeholder, drawnCard});
+                            };
+                        });
+                    });
+                    
+                    // 等待所有图片加载完成
+                    const loadedImages = await Promise.all(imagePromises);
+                    
+                    // 绘制卡牌
+                    let x, y;
+                    for (let i = 0; i < loadedImages.length; i++) {
+                        const {img, drawnCard} = loadedImages[i];
+                        const row = Math.floor(i / cardsPerRow);
+                        const col = i % cardsPerRow;
+                        
+                        x = padding + col * (cardWidth + padding);
+                        y = 80 + row * (cardHeight + padding);
+                        
+                        // 绘制卡牌图片
+                        ctx.drawImage(img, x, y, cardWidth, cardHeight);
+                        
+                        // 绘制卡牌边框
+                        ctx.strokeStyle = 'white';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(x, y, cardWidth, cardHeight);
+                        
+                        // 绘制卡牌位置信息
+                        ctx.fillStyle = 'white';
+                        ctx.font = '14px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`位置: ${drawnCard.position}`, x + cardWidth / 2, y + cardHeight - 30);
+                        
+                        // 绘制卡牌名称
+                        const cardName = cardMeanings[drawnCard.cardNumber]?.name || '未知卡牌';
+                        // 如果名称太长，缩小字体
+                        const fontSize = cardName.length > 15 ? 12 : 16;
+                        ctx.font = `${fontSize}px Arial`;
+                        ctx.fillText(cardName, x + cardWidth / 2, y + cardHeight - 10);
+                    }
+                    
+                    // 将Canvas转换为图片并下载
+                    const dataUrl = canvas.toDataURL('image/png');
+                    const link = document.createElement('a');
+                    link.download = `card-summary-${Date.now()}.png`;
+                    link.href = dataUrl;
+                    link.click();
+                    
+                    showToast('总览图已生成并开始下载');
+                } catch (e) {
+                    console.error('生成总览图失败:', e);
+                    showToast('生成总览图时出错，请重试');
+                } finally {
+                    // 隐藏加载提示
+                    loadingElement.style.display = 'none';
+                }
+            }
+            
+            // 显示牌义模态框
+            function showCardMeaning() {
+                if (drawnCards.length === 0) {
+                    showToast('请先抽取一张牌');
+                    return;
+                }
+                
+                const lastDrawnCard = drawnCards[drawnCards.length - 1];
+                const cardNumber = lastDrawnCard.cardNumber;
+                const meaning = cardMeanings[cardNumber] || {
+                    name: `卡牌 ${cardNumber}`,
+                    meaning: "此卡牌的详细含义正在完善中...",
+                    exploration: "抽到这张牌时，花些时间反思它可能对你的意义。"
+                };
+                
+                // 更新模态框内容
+                const imageFileName = cardImageMap[cardNumber] || `card-${cardNumber}.jpg`;
+                modalImg.src = `images/${imageFileName}`;
+                modalTitle.textContent = meaning.name;
+                modalNumber.textContent = `位置: ${lastDrawnCard.position}`; // 只显示位置，不显示编号
+                modalMeaning.textContent = meaning.meaning;
+                modalExploration.textContent = meaning.exploration;
+                
+                // 生成卡牌预览
+                cardPreview.innerHTML = '';
+                drawnCards.forEach(drawnCard => {
+                    const preview = document.createElement('div');
+                    preview.className = 'preview-card';
+                    const previewImageFileName = cardImageMap[drawnCard.cardNumber] || `card-${drawnCard.cardNumber}.jpg`;
+                    preview.innerHTML = `<img src="images/${previewImageFileName}" alt="卡牌 ${drawnCard.cardNumber}" onerror="this.style.display='none'">`;
+                    preview.addEventListener('click', () => {
+                        // 点击预览卡牌时显示该卡牌的牌义
+                        const clickedCardNumber = drawnCard.cardNumber;
+                        const clickedMeaning = cardMeanings[clickedCardNumber] || {
+                            name: `卡牌 ${clickedCardNumber}`,
+                            meaning: "此卡牌的详细含义正在完善中...",
+                            exploration: "抽到这张牌时，花些时间反思它可能对你的意义。"
+                        };
+                        
+                        const clickedImageFileName = cardImageMap[clickedCardNumber] || `card-${clickedCardNumber}.jpg`;
+                        modalImg.src = `images/${clickedImageFileName}`;
+                        modalTitle.textContent = clickedMeaning.name;
+                        modalNumber.textContent = `位置: ${drawnCard.position}`; // 只显示位置，不显示编号
+                        modalMeaning.textContent = clickedMeaning.meaning;
+                        modalExploration.textContent = clickedMeaning.exploration;
+                    });
+                    cardPreview.appendChild(preview);
+                });
+                
+                // 显示模态框
+                meaningModal.classList.add('visible');
+            }
+            
+            // 事件监听
+            drawBtn.addEventListener('click', () => {
+                const number = parseInt(numberInput.value);
+                if (!isNaN(number)) {
+                    drawCard(number);
+                    numberInput.value = '';
+                }
+            });
+            
+            numberInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    drawBtn.click();
+                }
+            });
+            
+            shuffleBtn.addEventListener('click', () => {
+                shuffleDeck();
+            });
+            
+            meaningBtn.addEventListener('click', showCardMeaning);
+            
+            generateSummaryBtn.addEventListener('click', generateSummary);
+            
+            closeModal.addEventListener('click', () => {
+                meaningModal.classList.remove('visible');
+            });
+            
+            // 长按卡牌功能
+            let pressTimer;
+            cardElement.addEventListener('touchstart', function(e) {
+                if (drawnCards.length === 0) return;
+                
+                pressTimer = setTimeout(() => {
+                    e.preventDefault();
+                    showContextMenu(e);
+                }, 500);
+            });
+            
+            cardElement.addEventListener('touchend', function() {
+                clearTimeout(pressTimer);
+            });
+            
+            cardElement.addEventListener('touchmove', function() {
+                clearTimeout(pressTimer);
+            });
+            
+            // 显示上下文菜单
+            function showContextMenu(e) {
+                const touch = e.touches[0] || e.changedTouches[0];
+                contextMenu.style.display = 'flex';
+                contextMenu.style.left = touch.pageX + 'px';
+                contextMenu.style.top = touch.pageY + 'px';
+                
+                // 点击其他地方关闭菜单
+                const closeMenu = function() {
+                    contextMenu.style.display = 'none';
+                    document.removeEventListener('touchstart', closeMenu);
+                };
+                
+                setTimeout(() => {
+                    document.addEventListener('touchstart', closeMenu);
+                }, 100);
+            }
+            
+            // 上下文菜单功能
+            document.getElementById('download-card').addEventListener('click', function() {
+                if (drawnCards.length === 0) return;
+                const lastDrawnCard = drawnCards[drawnCards.length - 1];
+                const cardNumber = lastDrawnCard.cardNumber;
+                const imageFileName = cardImageMap[cardNumber] || `card-${cardNumber}.jpg`;
+                
+                // 创建下载链接
+                const link = document.createElement('a');
+                link.download = `${cardMeanings[cardNumber]?.name || `card-${cardNumber}`}.jpg`;
+                link.href = `images/${imageFileName}`;
+                link.click();
+                
+                showToast(`下载 ${cardMeanings[cardNumber]?.name || `第 ${cardNumber} 号`} 卡牌`);
+                contextMenu.style.display = 'none';
+            });
+            
+            document.getElementById('share-card').addEventListener('click', function() {
+                if (drawnCards.length === 0) return;
+                const lastDrawnCard = drawnCards[drawnCards.length - 1];
+                const cardNumber = lastDrawnCard.cardNumber;
+                showToast(`分享 ${cardMeanings[cardNumber]?.name || `第 ${cardNumber} 号`} 卡牌（模拟功能）`);
+                contextMenu.style.display = 'none';
+            });
+            
+            // 初始化
+            initializeDeck();
+        });
+    </script>
+</body>
+</html>
